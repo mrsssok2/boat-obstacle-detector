@@ -21,14 +21,14 @@ SHOW_CONF = 0.25   # recall by size is measured at the confidence the web page u
 class TorchDetector(Detector):
     """The same steps before and after the network, but the network runs in PyTorch. Used to compare before/after ONNX."""
 
-    def __init__(self, weights, class_name, threads=0):
+    def __init__(self, weights, class_name, threads=0, imgsz=640):
         import torch
         from ultralytics import YOLO
         if threads:
             torch.set_num_threads(threads)
         yolo = YOLO(weights)
         ids = {v: k for k, v in yolo.names.items()}
-        self.info = dict(name=Path(weights).stem, version="pt", class_id=ids[class_name], imgsz=640)
+        self.info = dict(name=Path(weights).stem, version="pt", class_id=ids[class_name], imgsz=imgsz)
         self.torch, self.net = torch, yolo.model.float().eval()
 
     def forward(self, x):
@@ -74,6 +74,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--model", required=True)
     p.add_argument("--class-name", default="obstacle", help="only for .pt files; use 'boat' for the COCO model")
+    p.add_argument("--imgsz", type=int, default=640, help="only for .pt files; use the size it was trained with")
     p.add_argument("--split", default="splits/split_b.json")
     p.add_argument("--part", default="val", choices=["train", "val", "test"])
     p.add_argument("--labels", default="data/labels.json")
@@ -81,7 +82,7 @@ if __name__ == "__main__":
     p.add_argument("--threads", type=int, default=0)
     p.add_argument("--out")
     a = p.parse_args()
-    det = TorchDetector(a.model, a.class_name, a.threads) if a.model.endswith(".pt") else Detector(a.model, a.threads)
+    det = TorchDetector(a.model, a.class_name, a.threads, a.imgsz) if a.model.endswith(".pt") else Detector(a.model, a.threads)
     wanted = set(json.loads(Path(a.split).read_text())["images"][a.part])
     frames = [f for f in json.loads(Path(a.labels).read_text()) if f["image"] in wanted]
     if len(frames) != len(wanted):

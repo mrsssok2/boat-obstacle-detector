@@ -57,8 +57,28 @@ The "why" lines are drafts written by the AI from the trade-offs. I must check t
 - **Why:** the task asks for boxes per frame, and every box is then really detected, not copied.
 - **Cost:** it is the slowest choice. A 20 second clip at 30 fps means 600 runs of the model.
 
+## 10. Settings to compare on validation: image size 640 or 960 (2026-12-23)
+- **Options:** image size 640 vs 960; light vs strong augmentation; no comparison.
+- **I chose:** image size. Both are trained on Split B, and the validation part decides. The winner is used for A and B.
+- **Why:** small, far-away obstacles have few pixels, so a larger input may help them most.
+- **Cost:** one more training run. If 960 wins, it has 2.25 times the pixels, so it is slower on a CPU.
+- **Result:** not known yet.
+
+## 11. Training length: up to 100 epochs with early stopping (2026-12-23)
+- **Options:** up to 100 with early stopping; always 50; always 30.
+- **I chose:** up to 100; stop when validation has not improved for 20 epochs.
+- **Why:** the model can finish learning, but does not waste GPU time.
+- **Cost:** A and B may stop at different epochs. We must report both numbers.
+
+## 12. Train once, repeat only if there is time (2026-12-23)
+- **Options:** once each; twice each; once, and more if there is time.
+- **I chose:** once, and more if there is time. The notebook has a seed setting.
+- **Why:** the deadline comes first.
+- **Cost:** maybe we never learn how much of the gap between A and B is luck.
+
 ## Small choices the AI made (I should agree or change them)
 - Default confidence on the page and in the API: 0.25.
 - NMS overlap limit: 0.7. Two boxes that overlap more count as one object.
 - One clip at a time. A second user gets a clear "try again" message.
 - Limits: image 20 MB, clip 200 MB, 20 s, 60 fps, longest side 1920 pixels.
+- Same for every training run: batch 16, Ultralytics 8.4.254, its default augmentation, seed 0.

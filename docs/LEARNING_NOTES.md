@@ -12,6 +12,9 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 | `boatdet/evaluate.py` | Scores a model on train, val or test: mAP50, recall by size, ms per frame. |
 | `scripts/export_onnx.py` | Turns a `.pt` file into `models/model.onnx` + `models/model.json`. |
 | `scripts/make_sample_clip.py` | Makes the sample clip by sliding a window over a photo. |
+| `scripts/train.py` | Trains on one split. Runs only on Colab: it stops if there is no GPU. |
+| `scripts/make_colab_bundle.sh` | Packs code, splits and labels for Colab. |
+| `notebooks/train_colab.ipynb` | The steps I run on Colab. Its outputs are the training log. |
 | `service/app.py` | The API: `/health`, `/detect`, `/detect/video`, `/videos/...`. |
 | `service/video.py` | Reads a clip, detects on each frame, writes an MP4. |
 | `web/` | The page. The slider is my part. |
@@ -56,3 +59,10 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 - **Health check:** the gateway waits until the model is loaded.
 - **ffmpeg with H.264:** OpenCV's usual MP4 format does not play in most browsers.
 - **The clip length is checked twice:** in the file header, and by counting frames, because a header can be wrong.
+
+## training
+- **The test part is never given to the training code.** `data.yaml` lists only train and val; a test checks this.
+- **Runs are saved to Google Drive after every epoch.** After a disconnect, the same command continues from `last.pt`.
+- **YOLO label format:** class, centre x, centre y, width, height, each as a share of the picture (0 to 1).
+- **An empty label file** means "no obstacle here". The model learns from these frames too.
+- **The bundle:** the repo is private, so Colab gets a zip through Drive. No password or token is needed.
