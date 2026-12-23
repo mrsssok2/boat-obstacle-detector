@@ -1,0 +1,8 @@
+# dataset and derived images never go in the repo
+data/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pt
+runs/
+.venv-export/
