@@ -61,4 +61,4 @@ Status: OUTLINES, not answers yet. `[MEASURE]` = we need our own number first. `
 - Not altered: a SHA-256 list of all files, signed with our private key. The site already has our public key, handed over separately. A checksum alone is not enough: someone who changes a file can change the list too.
 - New model: a new image with a new version number; `/health` shows the version. Test it on site with a fixed set of pictures before switching.
 - Roll back: keep the old image on the site and start the old version again. Practise this once.
-- Sizes to state: service image [MEASURE], nginx image [MEASURE], model file 10.7 MB (COCO placeholder; replace with our own model).
+- Sizes to state: service image 930 MB (`docker images`, 2026-12-23), nginx image [MEASURE], model file 10.7 MB (COCO placeholder; replace with our own model).
