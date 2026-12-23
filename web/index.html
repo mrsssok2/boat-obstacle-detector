@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boat obstacle detector</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Boat obstacle detector</h1>
+    <p id="health">Checking the model…</p>
+  </header>
+
+  <section class="controls">
+    <label for="file">Image, or clip up to 20 seconds</label>
+    <input id="file" type="file" accept="image/*,video/*">
+
+    <!-- ===== MAHADEV WRITES THIS: confidence slider (see the hints in app.js) ===== -->
+
+    <button id="run" disabled>Detect obstacles</button>
+  </section>
+
+  <p id="message" role="status"></p>
+
+  <section id="result" hidden>
+    <canvas id="picture" hidden></canvas>
+    <video id="clip" controls hidden></video>
+    <p><a id="save" download>Save the annotated copy</a></p>
+    <details open>
+      <summary>Boxes as JSON</summary>
+      <pre id="json"></pre>
+    </details>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

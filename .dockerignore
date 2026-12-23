@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!boatdet
+!service
+!models
+**/__pycache__
