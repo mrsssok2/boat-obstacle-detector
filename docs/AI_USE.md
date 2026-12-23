@@ -8,11 +8,14 @@ Tool: Claude Code (Claude Opus 5.6). I made the decisions in `DECISIONS.md`.
 | 2026-12-23 | `splits.py` + tests | AI | 3 tests on synthetic frames | not yet |
 | 2026-12-23 | `metrics.py` + tests | AI | examples worked out by hand + same result as pycocotools on random boxes | not yet |
 | 2026-12-23 | `download_modd.sh` | AI | runs, but the server is down, so a full download is NOT tested | not yet |
+| 2026-12-23 | `detector.py`, `evaluate.py`, `export_onnx.py` | AI | API and evaluation give the same boxes (test); PyTorch and ONNX compared on the 2 sample photos. NOT yet run on MODD | not yet |
+| 2026-12-23 | `service/`, `gateway/`, `web/` (without the slider), Docker files | AI | API tests pass on the laptop. Docker and the page: see `SUBMISSION_DRAFT.md` for the current state | not yet |
+| 2026-12-23 | choice of sample photos, sample clip | AI | licence CC0 on Wikimedia Commons, looked at the boxes | not yet |
 | 2026-12-23 | first version of all files in `docs/` | AI | - | not yet |
 
 ## Parts I write myself
 | Part | Status |
 |---|---|
-| Confidence slider on the web page | to do |
-| One pytest test | to do |
+| Confidence slider (`web/app.js`, `web/index.html`) | to do |
+| One pytest test (`tests/test_mine.py`) | to do |
 | Captions for the five failure images | to do |

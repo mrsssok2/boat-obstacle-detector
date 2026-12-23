@@ -8,6 +8,15 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 | `boatdet/labels.py` | Reads each `gt.mat` and makes one JSON list: sequence, frame, image, boxes. |
 | `boatdet/splits.py` | Keeps every 3rd frame and makes Split A and Split B. |
 | `boatdet/metrics.py` | IoU, matching, mAP50, recall for large and small. |
+| `boatdet/detector.py` | Picture in, boxes out, with onnxruntime. Used by the API AND the evaluation. |
+| `boatdet/evaluate.py` | Scores a model on train, val or test: mAP50, recall by size, ms per frame. |
+| `scripts/export_onnx.py` | Turns a `.pt` file into `models/model.onnx` + `models/model.json`. |
+| `scripts/make_sample_clip.py` | Makes the sample clip by sliding a window over a photo. |
+| `service/app.py` | The API: `/health`, `/detect`, `/detect/video`, `/videos/...`. |
+| `service/video.py` | Reads a clip, detects on each frame, writes an MP4. |
+| `web/` | The page. The slider is my part. |
+| `gateway/nginx.conf` | One address for the page and the API. |
+| `Dockerfile`, `compose.yaml` | Build and start everything. |
 
 ## labels.py
 - **It stops with an error if something is strange**, for example 3 images but 2 label entries. Guessing could shift every box by one frame.
@@ -27,3 +36,23 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 ## Two Python environments
 - `.venv` has no PyTorch and is close to what runs in Docker.
 - `.venv-export` has PyTorch and Ultralytics, only for making the ONNX file.
+
+## detector.py, step by step
+1. **Letterbox:** fit the picture into 640x640 without stretching and fill the rest with grey. The model was trained on such pictures.
+2. **Network:** gives 8,400 candidate boxes, each with a score per class. We read only our class (`class_id` in `model.json`).
+3. **Confidence:** drop boxes below the chosen score.
+4. **NMS:** many candidates sit on the same boat. Keep the best one and drop those that overlap it by more than 0.7.
+5. **Undo the letterbox**, so the boxes fit the original picture.
+
+**Why the API and the evaluation agree:** both call `Detector.detect()`. There is no second copy of this code. `tests/test_api.py` proves it on the sample photos.
+
+## evaluate.py
+- Uses confidence 0.001, because mAP needs the weak detections too. The web page uses 0.25.
+- The time covers preparing the picture, the network and NMS, but not reading the file. We report the median, so one slow frame does not change it much.
+- The default part is `val`. We use `test` only at the end.
+
+## service and gateway
+- **nginx** serves the page and passes API calls on. The model service has no port of its own on the laptop.
+- **Health check:** the gateway waits until the model is loaded.
+- **ffmpeg with H.264:** OpenCV's usual MP4 format does not play in most browsers.
+- **The clip length is checked twice:** in the file header, and by counting frames, because a header can be wrong.

@@ -25,7 +25,7 @@ The "why" lines are drafts written by the AI from the trade-offs. I must check t
 - **Options:** pick by hand from box counts; seeded random; seeded random with a minimum-boxes rule.
 - **I chose:** random with a rule: 8 train, 2 validation and 2 test sequences. Draw again until validation and test each hold a minimum share of the large and of the small boxes.
 - **Why:** many frames are empty, so a plain random test set could have almost no boxes. Nobody picks easy sequences by hand, and the seed makes it repeatable.
-- **Cost:** one more number to defend. The minimum share is 10% for now. The AI set this default and **I still need to confirm it**.
+- **Cost:** one more number to defend. I set the minimum share to 10% (offered: 5%, 10%, 15%). A higher share might allow no split at all; a lower one could leave a very thin test set.
 
 ## 5. Use every 3rd frame (2026-12-23)
 - **Options:** every 5th (about 890 frames); every 4th (about 1,110); every 3rd (about 1,480).
@@ -38,3 +38,27 @@ The "why" lines are drafts written by the AI from the trade-offs. I must check t
 - **I chose:** I tried my network, a VPN and Colab (all timed out) and emailed RSKD Labs. We retry every 30 minutes and build everything that does not need the data.
 - **Why:** the deadline is 26 December, so waiting would waste time.
 - **Cost:** the label reader is based on an assumption about `gt.mat`. We must check it on the first real file.
+
+## 7. Gateway: nginx (2026-12-23)
+- **Options:** nginx; a small FastAPI app; Caddy.
+- **I chose:** nginx.
+- **Why:** it is the standard tool for this job, needs only a short config file, and handles large uploads well.
+- **Cost:** it has its own config language, and changing it live is harder for me than changing Python.
+
+## 8. Video reply: JSON with a link to the clip (2026-12-23)
+- **Options:** JSON with a link; JSON with the clip inside as base64; a ZIP file.
+- **I chose:** JSON with a link.
+- **Why:** the JSON stays readable, and the web page can play the link directly.
+- **Cost:** one extra address, `GET /videos/...`, which the task did not ask for. Clips older than one hour are deleted when the next clip arrives.
+
+## 9. Video: detect on every frame (2026-12-23)
+- **Options:** every frame; every 3rd frame with copied boxes; let the user choose.
+- **I chose:** every frame.
+- **Why:** the task asks for boxes per frame, and every box is then really detected, not copied.
+- **Cost:** it is the slowest choice. A 20 second clip at 30 fps means 600 runs of the model.
+
+## Small choices the AI made (I should agree or change them)
+- Default confidence on the page and in the API: 0.25.
+- NMS overlap limit: 0.7. Two boxes that overlap more count as one object.
+- One clip at a time. A second user gets a clear "try again" message.
+- Limits: image 20 MB, clip 200 MB, 20 s, 60 fps, longest side 1920 pixels.
