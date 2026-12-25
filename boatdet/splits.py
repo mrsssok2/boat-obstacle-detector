@@ -1,6 +1,7 @@
 """Make the two splits.
 
-Split B: whole sequences are held out. Split A: random frames, with the SAME number of
+Split B: whole groups of sequences are held out. Sequences of one recording that are less than 1,000 frames apart
+form one group: they show almost the same scene, so putting one in train and one in test would leak. Split A: random frames, with the SAME number of
 train/val/test frames as B, so the only difference between the two is how frames were chosen.
 
 Usage: python -m boatdet.splits data/labels.json splits/
@@ -10,15 +11,25 @@ import random
 import sys
 from pathlib import Path
 
-STEP = 3          # keep every 3rd frame: neighbours are almost identical
+from boatdet.labels import FIRST, STEP, recording
+
 SEED = 0
-N_VAL, N_TEST = 2, 2
+MAX_GAP = 1000
+N_VAL, N_TEST = 4, 4  # groups, out of 22: about 18% each
 MIN_SHARE = 0.10  # val and test must each hold at least 10% of the large AND of the small boxes
 
 
-def every_nth(frames, step=STEP):
-    """Keep frames 0, 3, 6... of each sequence."""
-    return [f for f in frames if f["frame"] % step == 0]
+def make_groups(seqs, max_gap=MAX_GAP):
+    """Put sequences of the same recording together if the pause between them is short. The name holds first and last frame."""
+    groups = []
+    for s in sorted(seqs):
+        start = int(s.split("-")[2])
+        last = groups[-1][-1] if groups else None
+        if last and recording(last) == recording(s) and start - int(last.split("-")[3]) < max_gap:
+            groups[-1].append(s)
+        else:
+            groups.append([s])
+    return groups
 
 
 def count(frames, size):
@@ -26,16 +37,17 @@ def count(frames, size):
 
 
 def split_b(frames, seed=SEED, min_share=MIN_SHARE, max_tries=10000):
-    """Shuffle the sequences until val and test both pass the MIN_SHARE rule. Uses labels only, never model scores."""
-    seqs, rng = sorted({f["seq"] for f in frames}), random.Random(seed)
+    """Shuffle the groups until val and test both pass the MIN_SHARE rule. Uses labels only, never model scores."""
+    groups, rng = make_groups({f["seq"] for f in frames}), random.Random(seed)
     total = {s: count(frames, s) for s in ("large", "small")}
     for n in range(1, max_tries + 1):
-        order = rng.sample(seqs, len(seqs))
+        order = rng.sample(groups, len(groups))
         parts = dict(val=order[:N_VAL], test=order[N_VAL:N_VAL + N_TEST], train=order[N_VAL + N_TEST:])
+        parts = {p: sorted(s for g in v for s in g) for p, v in parts.items()}
         ok = all(count([f for f in frames if f["seq"] in parts[p]], s) >= min_share * total[s]
                  for p in ("val", "test") for s in total)
         if ok:
-            return {p: sorted(parts[p]) for p in ("train", "val", "test")}, n
+            return {p: parts[p] for p in ("train", "val", "test")}, n
     raise RuntimeError(f"no split passes min_share={min_share} in {max_tries} tries")
 
 
@@ -51,7 +63,7 @@ def split_a(frames, sizes, seed=SEED):
 
 
 if __name__ == "__main__":
-    frames = every_nth(json.loads(Path(sys.argv[1]).read_text()))
+    frames = json.loads(Path(sys.argv[1]).read_text())
     out = Path(sys.argv[2])
     out.mkdir(exist_ok=True)
     seqs, tries = split_b(frames)
@@ -59,8 +71,8 @@ if __name__ == "__main__":
     a = split_a(frames, {p: len(v) for p, v in b.items()})
     seq_of = {f["image"]: f["seq"] for f in frames}
     a_seqs = {p: sorted({seq_of[i] for i in v}) for p, v in a.items()}
-    rule = dict(step=STEP, seed=SEED)
-    (out / "split_b.json").write_text(json.dumps(dict(rule, min_share=MIN_SHARE, tries=tries, sequences=seqs, images=b), indent=1))
+    rule = dict(step=STEP, first=FIRST, seed=SEED)
+    (out / "split_b.json").write_text(json.dumps(dict(rule, min_share=MIN_SHARE, max_gap=MAX_GAP, tries=tries, sequences=seqs, images=b), indent=1))
     (out / "split_a.json").write_text(json.dumps(dict(rule, sequences=a_seqs, images=a), indent=1))
     by_image = {f["image"]: f for f in frames}
     for name, s in (("A", a), ("B", b)):

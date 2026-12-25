@@ -78,7 +78,7 @@ if __name__ == "__main__":
     p.add_argument("--split", default="splits/split_b.json")
     p.add_argument("--part", default="val", choices=["train", "val", "test"])
     p.add_argument("--labels", default="data/labels.json")
-    p.add_argument("--root", default="data/raw/modd")
+    p.add_argument("--root", default="data/modd2/frames")
     p.add_argument("--threads", type=int, default=0)
     p.add_argument("--out")
     a = p.parse_args()

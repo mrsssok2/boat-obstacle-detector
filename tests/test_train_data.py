@@ -8,7 +8,7 @@ from scripts.train import find_root, prepare, yolo_line
 
 def test_yolo_line_by_hand():
     # Box from (0,0) to (320,240) in a 640x480 picture: centre at a quarter, size a half.
-    assert yolo_line(dict(x1=0, y1=0, x2=320, y2=240)) == "0 0.250000 0.250000 0.500000 0.500000"
+    assert yolo_line(dict(x1=0, y1=0, x2=320, y2=240), 640, 480) == "0 0.250000 0.250000 0.500000 0.500000"
 
 
 def test_prepare_never_gives_test_images_to_training(tmp_path):
@@ -18,7 +18,7 @@ def test_prepare_never_gives_test_images_to_training(tmp_path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch()
     box = dict(x1=0, y1=0, x2=320, y2=240, size="large")
-    (tmp_path / "labels.json").write_text(json.dumps([dict(image=n, boxes=[box] if i else []) for i, n in enumerate(names)]))
+    (tmp_path / "labels.json").write_text(json.dumps([dict(image=n, width=640, height=480, boxes=[box] if i else []) for i, n in enumerate(names)]))
     (tmp_path / "split.json").write_text(json.dumps(dict(images=dict(train=names[:1], val=names[1:2], test=names[2:]))))
     root = find_root(tmp_path, names[0])
     assert root == tmp_path / "data/modd"

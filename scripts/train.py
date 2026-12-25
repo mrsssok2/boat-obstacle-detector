@@ -1,6 +1,6 @@
 """Train YOLO11n on one split. Runs on Google Colab (GPU), NOT on the laptop.
 
-Usage: python scripts/train.py --split b --imgsz 640 --root FOLDER_WITH_SEQUENCES --out DRIVE_FOLDER
+Usage: python scripts/train.py --split b --imgsz 640 --epochs 100 --root FOLDER_WITH_SEQUENCES --out DRIVE_FOLDER
 Run the same command again after a disconnect: it continues from the last saved epoch.
 """
 import argparse
@@ -9,7 +9,8 @@ import os
 from pathlib import Path
 
 # The same for every run, so only the split (or the image size) differs.
-SETTINGS = dict(epochs=100, patience=20, batch=16, deterministic=True, workers=2)
+# plots=False: training plots show dataset pictures, and MODD2 has no licence that lets us publish them.
+SETTINGS = dict(patience=20, batch=16, deterministic=True, workers=2, plots=False)
 
 
 def find_root(folder, image):
@@ -20,7 +21,7 @@ def find_root(folder, image):
     raise FileNotFoundError(f"{image} not found under {folder}")
 
 
-def yolo_line(b, w=640, h=480):
+def yolo_line(b, w, h):
     """x1,y1,x2,y2 in pixels -> class, centre x, centre y, width, height, all as a share of the picture."""
     return f"0 {(b['x1'] + b['x2']) / 2 / w:.6f} {(b['y1'] + b['y2']) / 2 / h:.6f} {(b['x2'] - b['x1']) / w:.6f} {(b['y2'] - b['y1']) / h:.6f}"
 
@@ -37,7 +38,7 @@ def prepare(labels, split_file, root, work):
         for name in images[part]:
             txt = (root / name.replace("/images/", "/labels/")).with_suffix(".txt")  # where Ultralytics looks
             txt.parent.mkdir(exist_ok=True)
-            txt.write_text("\n".join(yolo_line(b) for b in frames[name]["boxes"]))   # empty file = no obstacles
+            txt.write_text("\n".join(yolo_line(b, frames[name]["width"], frames[name]["height"]) for b in frames[name]["boxes"]))   # empty file = no obstacles
         (work / f"{part}.txt").write_text("\n".join(str(root / n) for n in images[part]) + "\n")
         lines.append(f"{part}: {part}.txt")
     (work / "data.yaml").write_text("\n".join(lines + ["names:", "  0: obstacle"]) + "\n")
@@ -48,7 +49,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--split", choices=["a", "b"], required=True)
     p.add_argument("--imgsz", type=int, choices=[640, 960], required=True)
+    p.add_argument("--epochs", type=int, required=True)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--timing", action="store_true", help="short run, only to measure minutes per epoch")
     p.add_argument("--root", required=True)
     p.add_argument("--out", required=True)
     a = p.parse_args()
@@ -61,7 +64,7 @@ if __name__ == "__main__":
     split_file = f"splits/split_{a.split}.json"
     first = json.loads(Path(split_file).read_text())["images"]["train"][0]
     data = prepare("data/labels.json", split_file, find_root(a.root, first), f"data/yolo_{a.split}")
-    name = f"{a.split}_{a.imgsz}_seed{a.seed}"
+    name = f"timing_{a.imgsz}" if a.timing else f"{a.split}_{a.imgsz}_seed{a.seed}"
     run = Path(a.out) / name
     if (run / "DONE").exists():
         raise SystemExit(f"{name} is already finished")
@@ -69,5 +72,5 @@ if __name__ == "__main__":
         print(f"continuing {name}")
         YOLO(run / "weights/last.pt").train(resume=True)
     else:
-        YOLO("yolo11n.pt").train(data=str(data), imgsz=a.imgsz, seed=a.seed, project=a.out, name=name, exist_ok=True, **SETTINGS)
+        YOLO("yolo11n.pt").train(data=str(data), imgsz=a.imgsz, epochs=a.epochs, seed=a.seed, project=a.out, name=name, exist_ok=True, **SETTINGS)
     (run / "DONE").write_text("finished\n")

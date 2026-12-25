@@ -1,93 +1,101 @@
-"""Read MODD gt.mat files and turn them into one simple JSON list.
+"""Read the MODD2 labels and turn them into one simple JSON list.
 
-ASSUMPTION (written before the real data was available, check it on the first real file):
-gt.mat has 'largeobjects' and 'smallobjects', each a cell array with one cell per frame,
-and each cell is empty or has one row x1,y1,x2,y2 per box. Anything else raises an error.
+MODD2 has one .mat file per frame with 'obstacles' (rows x, y, width, height in a 1278x958 picture) and
+'sea_edge' (points along the edge of the water). We use every 5th left-camera frame, saved at 960x720.
 
-Usage: python -m boatdet.labels data/raw/modd data/labels.json
+Usage: python -m boatdet.labels data/modd2 data/labels.json
 """
 import json
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
 from scipy.io import loadmat
 
-SIZES = {"largeobjects": "large", "smallobjects": "small"}
-W, H = 640, 480
+W0, H0 = 1278, 958  # size in the dataset
+W, H = 960, 720     # size we store and use
+STEP, FIRST = 5, 2  # use frames 2, 7, 12... of a sequence. Not frame 0: its labels are often missing (docs/DATA_NOTES.md)
 
 
-def cell_to_boxes(cell):
-    """One frame's cell -> list of [x1, y1, x2, y2]. An empty cell -> []."""
-    a = np.asarray(cell, dtype=float)
-    if a.size == 0:
-        return []
-    if a.ndim != 2 or a.shape[1] != 4:
-        raise ValueError(f"expected rows of 4 numbers, got shape {a.shape}")
-    return a.tolist()
+def frame_number(name):
+    """'.../00004500L.jpg' -> 4500"""
+    return int(Path(name).stem.rstrip("LR"))
 
 
-def read_gt(mat_path):
-    """gt.mat -> one list of boxes per frame; each box is {x1, y1, x2, y2, size}."""
-    mat = loadmat(mat_path)
-    frames = None
-    for key, size in SIZES.items():
-        if key not in mat:
-            raise KeyError(f"{mat_path}: no '{key}', found {[k for k in mat if k[0] != '_']}")
-        if mat[key].dtype != object:
-            raise ValueError(f"{mat_path}: '{key}' is not a cell array")
-        cells = mat[key].ravel()
-        if frames is None:
-            frames = [[] for _ in cells]
-        if len(cells) != len(frames):
-            raise ValueError(f"{mat_path}: large and small lists have different lengths")
-        for boxes, cell in zip(frames, cells):
-            for x1, y1, x2, y2 in cell_to_boxes(cell):
-                boxes.append(dict(x1=x1, y1=y1, x2=x2, y2=y2, size=size))
-    return frames
+def wanted(seq, number):
+    """Is this one of the frames we use? The third part of a sequence name is its first frame number."""
+    return (number - int(seq.split("-")[2])) % STEP == FIRST
 
 
-def clean_box(b, w=W, h=H):
-    """Return (usable box or None, problem or None). Never hides a fix: the caller reports every problem."""
-    v = [b["x1"], b["y1"], b["x2"], b["y2"]]
-    if not np.all(np.isfinite(v)):
+def land_mask(sea_edge):
+    """Picture-sized mask: 1 above the water edge, 0 on the water. Same rule as the dataset's own filter_obstacles.m."""
+    e = np.asarray(sea_edge, float).reshape(-1, 2)
+    e = e[np.isfinite(e).all(axis=1)]
+    points = np.vstack([[1, 1], np.clip(e, [1, -np.inf], [W0, H0]), [W0, 1]])
+    mask = np.zeros((H0, W0), np.uint8)
+    cv2.fillPoly(mask, [np.round(points - 1).astype(np.int32)], 1)
+    return mask
+
+
+def clean_box(x, y, w, h):
+    """x, y, width, height -> (x1, y1, x2, y2) inside the picture, or None, plus the problem if there is one."""
+    if not np.all(np.isfinite([x, y, w, h])):
         return None, "not a number"
-    if b["x2"] <= b["x1"] or b["y2"] <= b["y1"]:
-        return None, "zero or negative size"
-    c = dict(b, x1=max(0.0, b["x1"]), y1=max(0.0, b["y1"]), x2=min(float(w), b["x2"]), y2=min(float(h), b["y2"]))
-    if c["x2"] <= c["x1"] or c["y2"] <= c["y1"]:
-        return None, "fully outside the image"
-    return c, ("clipped to the image" if c != b else None)
+    if w < 1 or h < 1:
+        return None, "smaller than 1 pixel"
+    box = (max(0.0, x), max(0.0, y), min(float(W0), x + w), min(float(H0), y + h))
+    if box[2] <= box[0] or box[3] <= box[1]:
+        return None, "fully outside the picture"
+    return box, (None if box == (x, y, x + w, y + h) else "clipped to the picture")
+
+
+def read_frame(mat_path):
+    """One label file -> (boxes in 960x720 pixels, problems). large = touches land or sky, small = fully on the water."""
+    a = loadmat(mat_path)["annotations"][0, 0]
+    rows = np.asarray(a["obstacles"], float)
+    if rows.size == 0:
+        return [], []
+    if rows.ndim != 2 or rows.shape[1] != 4:
+        raise ValueError(f"{mat_path}: expected rows of 4 numbers, got shape {rows.shape}")
+    land, boxes, problems = land_mask(a["sea_edge"]), [], []
+    for row in rows.tolist():
+        box, problem = clean_box(*row)
+        if problem:
+            problems.append(dict(box=row, problem=problem))
+        if box:
+            x1, y1, x2, y2 = box
+            touches = land[int(y1):int(np.ceil(y2)), int(x1):int(np.ceil(x2))].any()
+            boxes.append(dict(x1=x1 * W / W0, y1=y1 * H / H0, x2=x2 * W / W0, y2=y2 * H / H0, size="large" if touches else "small"))
+    return boxes, problems
 
 
 def convert(root):
-    """All sequences under root -> (list of frames, list of problems)."""
-    root, out, problems = Path(root), [], []
-    mats = sorted(root.rglob("gt.mat"))
-    if not mats:
-        raise FileNotFoundError(f"no gt.mat under {root}")
-    for mat in mats:
-        seq = mat.parent.name
-        images = sorted(p for p in (mat.parent / "images").iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png"})
-        gt = read_gt(mat)
-        if len(images) != len(gt):
-            # Do not guess which frame a label belongs to: a shift by one would spoil every box.
-            raise ValueError(f"{seq}: {len(images)} images but {len(gt)} label entries")
-        for i, (img, boxes) in enumerate(zip(images, gt)):
-            good = []
-            for b in boxes:
-                c, problem = clean_box(b)
-                if problem:
-                    problems.append(dict(seq=seq, frame=i, box=b, problem=problem))
-                if c:
-                    good.append(c)
-            out.append(dict(seq=seq, frame=i, image=str(img.relative_to(root)), boxes=good))
+    """All fetched pictures under root -> (list of frames, list of problems)."""
+    root, out, problems, seen = Path(root), [], [], set()
+    mats = {(p.parts[-3], frame_number(p.name)): p for p in (root / "annotations").rglob("*.mat")}
+    for img in sorted((root / "frames").glob("*/images/*L.jpg")):
+        seq, number = img.parts[-3], frame_number(img.name)
+        key = (recording(seq), number)
+        if key in seen:
+            raise ValueError(f"{img}: the same frame is already in another sequence")
+        seen.add(key)
+        boxes, bad = read_frame(mats[seq, number])
+        problems += [dict(seq=seq, frame=number, **b) for b in bad]
+        out.append(dict(seq=seq, frame=number, image=str(img.relative_to(root / "frames")), width=W, height=H, boxes=boxes))
+    if not out:
+        raise FileNotFoundError(f"no pictures under {root}/frames: run scripts/fetch_modd2.py first")
     return out, problems
+
+
+def recording(seq):
+    """'kope67-00-00004500-00005050' -> 'kope67-00'"""
+    return "-".join(seq.split("-")[:2])
 
 
 if __name__ == "__main__":
     frames, problems = convert(sys.argv[1])
     Path(sys.argv[2]).write_text(json.dumps(frames))
     print(f"{len(frames)} frames, {sum(len(f['boxes']) for f in frames)} boxes, {len(problems)} problem boxes")
-    for p in problems[:20]:
+    for p in problems:
         print("  ", p)
