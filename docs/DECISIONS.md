@@ -117,6 +117,12 @@ I (Mahadev) decided; the AI offered the options. The "why" lines are drafts by t
 - **Cost:** no extra training, but one more number to explain. With 134 boxes, a small difference can be luck.
 - **Result:** on the same pictures A gets 0.992 and B gets 0.736 (seed 1: 0.977 and 0.559). The plain test scores, 0.831 and 0.755, hide most of this gap, because the test pictures of B are easier.
 
+## 18. Sample photos picked to look like MODD2 (2026-12-25)
+- **What:** three CC0 photos where model B finds a buoy, and one photo where it finds nothing.
+- **Other options:** keep only the old photos (the demo would show nothing); take my own photos (needs water and boats nearby).
+- **Why:** a visitor should see the product work. But the choice must be open, so the README says that the samples were picked, and one failure stays.
+- **Cost:** the samples look better than the average result. On 75 free photos the model drew a box in only 26, and several were wrong.
+
 # Old decisions that changed
 - **Every 3rd frame** (2026-12-23) became every 5th, because MODD2 is bigger than MODD.
 - **10% rule** (2026-12-23) became the 5% rule, see decision 5.

@@ -39,7 +39,7 @@ These are test frames of B that model A was not trained on. A has trained on nei
 **What it shows:** the plain gap (0.831 - 0.755 = 0.076) looks small, because the test pictures of B are easier. On the same pictures the gap is about 0.26 for seed 0 and 0.42 for seed 1. That is the effect of having seen almost the same frames in training.
 
 ## Known problem
-Model B finds nothing in our two sample photos (`samples/`) at confidence 0.25; the COCO model finds boats in both. Model B learned from one type of camera and one coast. It does not automatically work on other cameras.
+Model B does not generalise to other cameras and coasts. On 75 free photos from the internet it drew a box in only 26 at confidence 0.25, and several were wrong. `samples/failure_sailboat.jpg` is one failure: the COCO model finds the boat with 0.92, model B finds nothing.
 
 Files: `test_*.json` (scores), `speed_*.json` (times), `training/` (curves and settings), `baseline_coco_640.json`.
 Repeat: `scripts/predict_all.py`, `scripts/score_saved.py`, `scripts/measure_speed.py`.

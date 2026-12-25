@@ -85,3 +85,29 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 - **Why A looks better:** it was tested on frames that look almost like its training frames. On the same 133 pictures A gets 0.992 and B 0.736.
 - **Why B stopped at epoch 8 and A at 100:** the validation part of A looks like its training frames, so its score keeps going up while the model memorises scenes. The validation part of B is new scenes, so the score stops improving early. This is our explanation, we did not test it separately.
 - **ONNX gives the same boxes** because we use the same steps before and after the network. Only the network runs in another program.
+
+# Three points I must be able to explain
+
+## 1. The leak is much bigger than the plain scores show
+**Say it in one sentence:** "On the same 133 pictures, model A gets 0.99 and model B gets 0.74, only because A has already seen the neighbouring frames."
+- The plain test scores are 0.831 (A) and 0.755 (B). That gap looks small.
+- But the two test sets are different. The COCO model, which saw none of our data, gets 0.119 on A's test set and 0.365 on B's. So B has the easier exam, and that hides the leak.
+- The fair check: 133 test frames of B that A was not trained on. Same exam for both.
+- **If they ask "is it certain?"** The size is rough, because there are only 134 boxes. The direction is clear: with seed 1 it is 0.977 against 0.559.
+- **So which number goes to a customer?** B. A customer's sea is new to the model.
+
+## 2. Model B's score is a range, about 0.6 to 0.75
+**Say it in one sentence:** "Training again with only another random seed moved B from 0.755 to 0.625, so I report a range, not one lucky number."
+- The seed changes the order of the pictures and the random changes made to them. Data and settings stay the same.
+- Model A moved only from 0.831 to 0.839, because its test looks like its training.
+- 0.755 is the main result because I fixed seed 0 as the main run before I saw any test score. I did not pick the better one afterwards.
+- **If they ask "what would you do next?"** Train with more seeds and give the average, and get training data from more places.
+- Two runs are few. The true range can be wider.
+
+## 3. I chose 640 because of speed, not because it is more accurate
+**Say it in one sentence:** "960 was not better on validation and needs 2.6 times the CPU time, so I took 640."
+- Validation: 640 got 0.520, 960 got 0.483. But 640 with seed 1 got 0.485. So the seed changes as much as the size does, and the scores do not prove a winner.
+- Speed: 137 ms against 350 ms per frame (PyTorch, 1 thread). It has 2.25 times the pixels.
+- **Cost:** 960 found 70 of the 74 small boxes on validation, 640 found 66. So I may lose a few small obstacles.
+- I decided on validation only. I never tested 960 on the test set.
+- **If they ask "when would you choose 960?"** If small buoys far away matter most and there is a faster computer.
