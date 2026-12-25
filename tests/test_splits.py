@@ -24,10 +24,10 @@ def test_split_b_never_shares_a_group_and_follows_the_rule():
     seqs, _ = split_b(frames)
     everything = seqs["train"] + seqs["val"] + seqs["test"]
     assert len(everything) == len(set(everything)) == 22
-    for part in ("val", "test"):
+    for part, share in (("train", 0.50), ("val", 0.05), ("test", 0.05)):
         inside = [f for f in frames if f["seq"] in seqs[part]]
         for size in ("large", "small"):
-            assert count(inside, size) >= 0.10 * count(frames, size)
+            assert count(inside, size) >= share * count(frames, size)
     assert split_b(frames) == split_b(frames)  # same seed, same split
 
 

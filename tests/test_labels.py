@@ -39,6 +39,11 @@ def test_bad_boxes_are_reported(tmp_path):
     assert len(boxes) == 1 and problems[0]["problem"] == "smaller than 1 pixel"
 
 
+def test_same_box_twice_counts_once(tmp_path):
+    boxes, problems = read_frame(write(tmp_path / "a.mat", [[10, 500, 20, 20], [10, 500, 20, 20], [11, 500, 20, 20]]))
+    assert len(boxes) == 2 and [p["problem"] for p in problems] == ["the same box twice"]
+
+
 def test_empty_frame(tmp_path):
     assert read_frame(write(tmp_path / "a.mat", [])) == ([], [])
 

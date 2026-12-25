@@ -59,7 +59,11 @@ def read_frame(mat_path):
     if rows.ndim != 2 or rows.shape[1] != 4:
         raise ValueError(f"{mat_path}: expected rows of 4 numbers, got shape {rows.shape}")
     land, boxes, problems = land_mask(a["sea_edge"]), [], []
-    for row in rows.tolist():
+    rows = rows.tolist()
+    for i, row in enumerate(rows):
+        if row in rows[:i]:  # the same box twice: nobody could find both, so the second would always count as missed
+            problems.append(dict(box=row, problem="the same box twice"))
+            continue
         box, problem = clean_box(*row)
         if problem:
             problems.append(dict(box=row, problem=problem))

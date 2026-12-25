@@ -16,7 +16,8 @@ from boatdet.labels import FIRST, STEP, recording
 SEED = 0
 MAX_GAP = 1000
 N_VAL, N_TEST = 4, 4  # groups, out of 22: about 18% each
-MIN_SHARE = 0.10  # val and test must each hold at least 10% of the large AND of the small boxes
+MIN_SHARE = 0.05    # val and test must each hold at least 5% of the large AND of the small boxes
+TRAIN_SHARE = 0.50  # train must hold at least half of both. One group has 77% of all small boxes: it belongs in train
 
 
 def make_groups(seqs, max_gap=MAX_GAP):
@@ -36,16 +37,16 @@ def count(frames, size):
     return sum(b["size"] == size for f in frames for b in f["boxes"])
 
 
-def split_b(frames, seed=SEED, min_share=MIN_SHARE, max_tries=10000):
-    """Shuffle the groups until val and test both pass the MIN_SHARE rule. Uses labels only, never model scores."""
+def split_b(frames, seed=SEED, min_share=MIN_SHARE, train_share=TRAIN_SHARE, max_tries=10000):
+    """Shuffle the groups until every part holds enough boxes. Uses labels only, never model scores."""
     groups, rng = make_groups({f["seq"] for f in frames}), random.Random(seed)
     total = {s: count(frames, s) for s in ("large", "small")}
     for n in range(1, max_tries + 1):
         order = rng.sample(groups, len(groups))
         parts = dict(val=order[:N_VAL], test=order[N_VAL:N_VAL + N_TEST], train=order[N_VAL + N_TEST:])
         parts = {p: sorted(s for g in v for s in g) for p, v in parts.items()}
-        ok = all(count([f for f in frames if f["seq"] in parts[p]], s) >= min_share * total[s]
-                 for p in ("val", "test") for s in total)
+        need = dict(train=train_share, val=min_share, test=min_share)
+        ok = all(count([f for f in frames if f["seq"] in parts[p]], s) >= need[p] * total[s] for p in parts for s in total)
         if ok:
             return {p: parts[p] for p in ("train", "val", "test")}, n
     raise RuntimeError(f"no split passes min_share={min_share} in {max_tries} tries")
@@ -72,7 +73,7 @@ if __name__ == "__main__":
     seq_of = {f["image"]: f["seq"] for f in frames}
     a_seqs = {p: sorted({seq_of[i] for i in v}) for p, v in a.items()}
     rule = dict(step=STEP, first=FIRST, seed=SEED)
-    (out / "split_b.json").write_text(json.dumps(dict(rule, min_share=MIN_SHARE, max_gap=MAX_GAP, tries=tries, sequences=seqs, images=b), indent=1))
+    (out / "split_b.json").write_text(json.dumps(dict(rule, min_share=MIN_SHARE, train_share=TRAIN_SHARE, max_gap=MAX_GAP, tries=tries, sequences=seqs, images=b), indent=1))
     (out / "split_a.json").write_text(json.dumps(dict(rule, sequences=a_seqs, images=a), indent=1))
     by_image = {f["image"]: f for f in frames}
     for name, s in (("A", a), ("B", b)):
