@@ -11,6 +11,7 @@ from boatdet.evaluate import predict_file
 from service.app import app
 
 IMAGES = sorted(Path("samples").glob("*.jpg"))
+KNOWN_FAILURE = "failure_sailboat.jpg"  # the model finds nothing here, see docs/screenshots/CREDITS.md
 CLIP = Path("samples/clip.mp4")
 
 
@@ -34,8 +35,11 @@ def test_api_gives_the_same_boxes_as_the_evaluation_script(api, image, conf):
     reply = post(api, "/detect", image.read_bytes(), conf=conf)
     assert reply.status_code == 200
     boxes, scores = predict_file(Detector("models"), image, conf)
-    assert len(boxes) > 0  # comparing two empty lists would prove nothing
-    np.testing.assert_allclose(rows(reply.json()["boxes"]), np.hstack([boxes, scores[:, None]]), rtol=0, atol=1e-3)
+    if image.name != KNOWN_FAILURE:
+        assert len(boxes) > 0  # comparing two empty lists would prove nothing
+    assert len(reply.json()["boxes"]) == len(boxes)
+    if len(boxes):
+        np.testing.assert_allclose(rows(reply.json()["boxes"]), np.hstack([boxes, scores[:, None]]), rtol=0, atol=1e-3)
 
 
 def test_health(api):
