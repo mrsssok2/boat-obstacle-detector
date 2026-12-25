@@ -22,6 +22,8 @@ NOTES = dict(b_test_frames_that_a_did_not_train_on="ROUGH, few boxes. Same pictu
              "A has trained on neighbouring frames of these sequences, B has not.")
 scores = {}
 for name, ids in parts.items():
+    if not set(ids) <= set(pred):
+        continue  # the model was not run on this part
     fs = [frames[i] for i in ids]
     images = [(table(pred[i]["boxes"]), np.array(pred[i]["scores"]),
                table([[x[k] for k in ("x1", "y1", "x2", "y2")] for x in frames[i]["boxes"]])) for i in ids]
