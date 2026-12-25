@@ -1,14 +1,14 @@
-"""Make samples/clip.mp4: a 3 second clip that slides a 640x480 window over the CC0 sailboat photo.
+"""Make samples/clip.mp4: a 3 second clip that slides a window over the CC0 photo of a buoy in a fjord.
 It is NOT real video from a boat. It only lets people try the video endpoint."""
 import subprocess
 
 import cv2
 import imageio_ffmpeg
 
-FPS, SECONDS, W, H = 15, 3, 640, 480
-photo = cv2.imread("samples/sailboat.jpg")
+FPS, SECONDS, W, H = 15, 3, 1120, 840
+photo = cv2.imread("samples/fjord_buoy.jpg")
 n = FPS * SECONDS
-top = 170
+top = 0
 ffmpeg = subprocess.Popen(
     [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
      "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "samples/clip.mp4"],
