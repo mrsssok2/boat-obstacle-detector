@@ -2,7 +2,7 @@
 
 Finds obstacles on the water in a picture or a short clip. Runs on your own computer, CPU only.
 
-> Draft: this README will be finished with the five failures.
+> Draft: the five failure captions are still missing.
 
 ## Run
 ```
@@ -34,6 +34,27 @@ mAP50 at input size 640. Full tables and seeds: `results/README.md`.
 | Model A, PyTorch | Split A, random frames | 0.831 | same network as B |
 
 Computer: Intel Core i5-13420H laptop, WSL2 Ubuntu, no GPU. With another random seed model B got 0.625, so read its score as "about 0.6 to 0.75".
+
+## Five failures
+Model B (ONNX) on the Split B test set, confidence 0.25. The pictures are only in the video, because we found no licence for MODD2 that allows sharing them.
+
+| # | Sequence | Frame | Type | Label | Model |
+|---|---|---|---|---|---|
+| 1 | `kope75-00-00013780-00014195` | 13817 | Missed | rubber boat with a person, 322x159 px | no box on it |
+| 2 | `kope75-00-00013780-00014195` | 14147 | Missed | white motorboat, 166x58 px | no box in the frame |
+| 3 | `kope82-00-00012030-00012700` | 12182 | Missed | dark buoy, 16x24 px | no box on it |
+| 4 | `kope82-00-00012030-00012700` | 12422 | False alarm | nothing | a box on the far shore (0.67) and one on the water |
+| 5 | `kope75-00-00013780-00014195` | 14177 | Bad box | motorboat at the picture edge, 99x70 px | 44x28 px box on one part (0.40, IoU 0.15) |
+
+<!-- MAHADEV WRITES THE CAPTIONS. Hints for each one, 1-2 sentences:
+     - What can you SEE in the picture that makes it hard?
+     - What would you do about it (data, labels, settings or camera)?
+     - Say "probably" where you did not test the cause. -->
+1. TODO caption
+2. TODO caption
+3. TODO caption
+4. TODO caption
+5. TODO caption
 
 ## Known limits
 - **It does not generalise to other cameras and coasts.** The model learned from one camera setup and one coast. On 75 free photos from the internet it drew a box in only 26, and several of those were wrong. It finds small buoys better than boats and ships.
