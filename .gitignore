@@ -18,6 +18,9 @@ runs/
 credentials*.json
 token*.json
 
+# my private draft notes, only on my laptop
+docs/SUBMISSION_DRAFT.md
+
 # local tools
 .venv/
 .venv-export/
