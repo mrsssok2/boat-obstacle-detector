@@ -44,7 +44,8 @@
    "recall_at_conf_025": {
     "large": 0.333,
     "small": 0.192
-   }
+   },
+   "note": "ROUGH, few boxes. Same pictures for model A and model B, so neither gets an easier test. A has trained on neighbouring frames of these sequences, B has not."
   },
   "all_frames": {
    "frames": 2335,

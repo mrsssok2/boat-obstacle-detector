@@ -105,14 +105,17 @@ I (Mahadev) decided; the AI offered the options. The "why" lines are drafts by t
 - **Why:** RSKD allows us to shrink the work until one run fits in 2 hours. All runs get the same number of epochs.
 - **Cost:** the model may stop before it has learned everything it could.
 
+## 17. An extra, fair comparison of A and B (2026-12-25)
+- **What:** we report both test scores as the task asks. We also score both models on the 133 test frames of B that model A was not trained on. Marked as ROUGH: only 134 boxes.
+- **Other option:** report only the two test scores. The AI proposed the extra comparison and I agreed.
+- **Why:** the two test sets are not equally hard. The COCO model without training gets mAP50 0.365 on the test set of B and 0.119 on the test set of A. So "score A minus score B" mixes leakage with easier pictures. In the extra comparison both models see the same pictures, but A has trained on neighbouring frames and B has not.
+- **Cost:** no extra training, but one more number to explain. With 134 boxes, a small difference can be luck.
+- **Result:** not known yet, it needs both trained models.
+
 # Old decisions that changed
 - **Every 3rd frame** (2026-12-23) became every 5th, because MODD2 is bigger than MODD.
 - **10% rule** (2026-12-23) became the 5% rule, see decision 5.
 - **Build everything else first while the MODD server is down** (2026-12-23): this saved time. The label reader for MODD had to be written again for MODD2.
-
-# Still open: how to compare A and B fairly
-- The two test sets are not equally hard. The COCO model without training gets mAP50 0.119 on the test set of A and 0.365 on the test set of B. So "score A minus score B" mixes leakage with easier pictures.
-- **Proposal by the AI:** report both scores as asked, and also score both models on the 133 test frames of B that model A was not trained on (134 boxes, so the result is rough). Same pictures, but model A has seen neighbouring frames and model B has not. This needs no extra training. **I must decide.**
 
 ## Small choices the AI made (I should agree or change them)
 - Default confidence on the page and in the API: 0.25.

@@ -78,4 +78,4 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 
 ## Why the baseline matters for comparing A and B
 - The COCO model saw none of our data. It gets 0.119 on the test set of A and 0.365 on the test set of B.
-- So the test pictures of B are easier. A gap between A and B is not only leakage. See "Still open" in `DECISIONS.md`.
+- So the test pictures of B are easier. A gap between A and B is not only leakage. So we also compare both models on the same 133 frames (decision 17).

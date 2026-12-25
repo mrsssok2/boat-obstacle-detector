@@ -18,6 +18,8 @@ frames, pred = {f["image"]: f for f in load("data/labels.json")}, load(pred_file
 a, b = (load(f"splits/split_{s}.json")["images"] for s in "ab")
 parts = dict(split_b_val=b["val"], split_b_test=b["test"], split_a_val=a["val"], split_a_test=a["test"],
              b_test_frames_that_a_did_not_train_on=sorted(set(b["test"]) - set(a["train"])), all_frames=list(frames))
+NOTES = dict(b_test_frames_that_a_did_not_train_on="ROUGH, few boxes. Same pictures for model A and model B, so neither gets an easier test. "
+             "A has trained on neighbouring frames of these sequences, B has not.")
 scores = {}
 for name, ids in parts.items():
     fs = [frames[i] for i in ids]
@@ -26,5 +28,7 @@ for name, ids in parts.items():
     recall = recall_by_size(images, [[x["size"] for x in f["boxes"]] for f in fs], SHOW_CONF)
     scores[name] = dict(frames=len(fs), boxes=sum(len(f["boxes"]) for f in fs), map50=round(ap50(images), 4),
                         recall_at_conf_025={k: round(v, 3) for k, v in recall.items()})
+    if name in NOTES:
+        scores[name]["note"] = NOTES[name]
     print(name, scores[name])
 Path(out).write_text(json.dumps(dict(model=model, scores=scores), indent=1) + "\n")
