@@ -1,0 +1,41 @@
+{
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "logical_cpus": 12,
+ "system": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+ "pictures": 40,
+ "blocks": 3,
+ "ms_per_frame": {
+  "pytorch_1_threads": {
+   "median": 152.7,
+   "median_per_block": [
+    122.4,
+    163.0,
+    157.2
+   ]
+  },
+  "onnx_1_threads": {
+   "median": 94.7,
+   "median_per_block": [
+    78.4,
+    98.0,
+    97.1
+   ]
+  },
+  "pytorch_4_threads": {
+   "median": 100.6,
+   "median_per_block": [
+    102.5,
+    99.8,
+    98.5
+   ]
+  },
+  "onnx_4_threads": {
+   "median": 58.8,
+   "median_per_block": [
+    58.8,
+    51.8,
+    60.7
+   ]
+  }
+ }
+}

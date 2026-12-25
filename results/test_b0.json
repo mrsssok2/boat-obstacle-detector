@@ -1,0 +1,24 @@
+{
+ "model": "Model B, seed 0, PyTorch, input 640",
+ "scores": {
+  "split_b_test": {
+   "frames": 439,
+   "boxes": 450,
+   "map50": 0.7545,
+   "recall_at_conf_025": {
+    "large": 0.782,
+    "small": 0.807
+   }
+  },
+  "b_test_frames_that_a_did_not_train_on": {
+   "frames": 133,
+   "boxes": 134,
+   "map50": 0.7359,
+   "recall_at_conf_025": {
+    "large": 0.778,
+    "small": 0.846
+   },
+   "note": "ROUGH, few boxes. Same pictures for model A and model B, so neither gets an easier test. A has trained on neighbouring frames of these sequences, B has not."
+  }
+ }
+}

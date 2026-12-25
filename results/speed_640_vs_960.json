@@ -1,0 +1,9 @@
+{
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "what": "PyTorch, 1 thread, median ms per frame",
+ "pictures": 21,
+ "ms_per_frame": {
+  "640": 136.7,
+  "960": 349.8
+ }
+}
