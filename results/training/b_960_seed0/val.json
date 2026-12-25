@@ -1,0 +1,21 @@
+{
+ "model": {
+  "name": "best",
+  "version": "pt",
+  "class_id": 0,
+  "imgsz": 960
+ },
+ "split": "splits/split_b.json",
+ "part": "val",
+ "threads": 0,
+ "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+ "frames": 261,
+ "real_boxes": 457,
+ "map50": 0.48331166088640276,
+ "recall_at_show_conf": {
+  "large": 0.4281984334203655,
+  "small": 0.9459459459459459
+ },
+ "show_conf": 0.25,
+ "ms_per_frame_median": 346.6004649999377
+}
