@@ -8,12 +8,14 @@ Tool: Claude Code (Claude Opus 5.6). I made the decisions in `DECISIONS.md`.
 | 2026-12-25 | `fetch_modd2.py` | AI | check number of every picture; one picture fetched twice is the same | not yet |
 | 2026-12-25 | `splits.py` with groups | AI | tests; no frame is in two parts | not yet |
 | 2026-12-25 | COCO baseline, `predict_all.py`, `score_saved.py` | AI | uses the tested mAP50 code | not yet |
+| 2026-12-25 | test scores, ONNX export, `measure_speed.py`, `results/README.md` | AI | PyTorch and ONNX give the same boxes; two seeds; speed measured in turns | not yet |
+| 2026-12-25 | running the five trainings on Colab, choosing 640 | me | looked at the validation scores | yes |
 | 2026-12-25 | `DATA_NOTES.md`: finding the odd things | AI | counted from the label files | not yet |
 | 2026-12-23 | `metrics.py` + tests | AI | examples worked out by hand + same result as pycocotools on random boxes | not yet |
 | 2026-12-23 | `detector.py`, `evaluate.py`, `export_onnx.py` | AI | API and evaluation give the same boxes (test); PyTorch and ONNX compared on the 2 sample photos. NOT yet run on MODD | not yet |
 | 2026-12-23 | `service/`, `gateway/`, `web/` (without the slider), Docker files | AI | API tests; full stack in Docker with good and bad files; fresh clone started without manual fixes (Docker cache was used); page tested in headless Chrome with an image, a clip and a bad file | not yet |
 | 2026-12-23 | choice of sample photos, sample clip | AI | licence CC0 on Wikimedia Commons, looked at the boxes | not yet |
-| 2026-12-23 | `train.py`, Colab notebook, bundle script | AI | updated for MODD2 on 2026-12-25. The bundle was unpacked and tested on the laptop: Ultralytics reads the right number of boxes. NOT yet run on Colab | not yet |
+| 2026-12-23 | `train.py`, Colab notebook, bundle script | AI | updated for MODD2 on 2026-12-25. The bundle was unpacked and tested on the laptop: Ultralytics reads the right number of boxes. I ran it on Colab on 2026-12-25: five training runs | not yet |
 | 2026-12-23 | outlines for the five scaling questions | AI | arithmetic only; no measured numbers in it yet | not yet |
 | 2026-12-23 | first version of all files in `docs/` | AI | - | not yet |
 

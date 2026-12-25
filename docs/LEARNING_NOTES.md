@@ -79,3 +79,9 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 ## Why the baseline matters for comparing A and B
 - The COCO model saw none of our data. It gets 0.119 on the test set of A and 0.365 on the test set of B.
 - So the test pictures of B are easier. A gap between A and B is not only leakage. So we also compare both models on the same 133 frames (decision 17).
+
+## Results: what to say in the call
+- **0.755 (B) goes to a customer**, not 0.831 (A), because a customer's sea is new to the model.
+- **Why A looks better:** it was tested on frames that look almost like its training frames. On the same 133 pictures A gets 0.992 and B 0.736.
+- **Why B stopped at epoch 8 and A at 100:** the validation part of A looks like its training frames, so its score keeps going up while the model memorises scenes. The validation part of B is new scenes, so the score stops improving early. This is our explanation, we did not test it separately.
+- **ONNX gives the same boxes** because we use the same steps before and after the network. Only the network runs in another program.

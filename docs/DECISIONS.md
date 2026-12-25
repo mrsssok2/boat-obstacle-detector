@@ -47,8 +47,11 @@ I (Mahadev) decided; the AI offered the options. The "why" lines are drafts by t
 - **What:** train on Split B with both sizes. The validation part decides. The winner is used for A and B.
 - **Other options:** compare augmentation; compare nothing.
 - **Why:** half of the obstacles are under 13 pixels high in the full picture. A larger input keeps more of them visible.
-- **Cost:** one more training run. 960 has 2.25 times the pixels of 640, so it is slower on a CPU.
-- **Result:** not known yet.
+- **Result on validation:** 640 got mAP50 0.520, 960 got 0.483. At confidence 0.25, 960 found 70 of the 74 small boxes and 640 found 66.
+- **I chose 640** (2026-12-25), looking only at validation, never at the test set.
+- **Why 640:** its score was not worse, and it is much faster. 960 has 2.25 times the pixels, and we measured 2.6 times the CPU time (350 against 137 ms per frame, PyTorch, 1 thread).
+- **Be honest:** the difference in mAP50 is not proof that 640 is better. Training 640 again with another seed gave 0.485, almost the same as 960. Speed is the strong reason.
+- **Cost:** we give up a few small obstacles (4 of 74 on validation), and one more training run of 40 minutes.
 
 # Other decisions
 
@@ -93,6 +96,7 @@ I (Mahadev) decided; the AI offered the options. The "why" lines are drafts by t
 - **I chose:** once, and more if there is time. The notebook has a seed setting.
 - **Why:** the deadline comes first.
 - **Cost:** maybe we never learn how much of the gap between A and B is luck.
+- **Result (2026-12-25):** there was time for seed 1. Model B changed from 0.755 to 0.625 on its test set, model A only from 0.831 to 0.839. Without the second run we would have trusted 0.755 too much.
 
 ## 15. Download only the frames we need (2026-12-25)
 - **Options:** the full zip (6 GB); only our frames (about 600 MB).
@@ -104,13 +108,14 @@ I (Mahadev) decided; the AI offered the options. The "why" lines are drafts by t
 - **Rule:** measure two epochs at 960 first. Epochs = the smaller of 100 and (100 minutes / minutes per epoch). Early stopping stays.
 - **Why:** RSKD allows us to shrink the work until one run fits in 2 hours. All runs get the same number of epochs.
 - **Cost:** the model may stop before it has learned everything it could.
+- **Result (2026-12-25):** 0.72 minutes per epoch at 960, so 100 epochs were allowed. The longest run took 50 minutes. B stopped early (best epoch 8), A used all 100 epochs and was still improving slowly.
 
 ## 17. An extra, fair comparison of A and B (2026-12-25)
 - **What:** we report both test scores as the task asks. We also score both models on the 133 test frames of B that model A was not trained on. Marked as ROUGH: only 134 boxes.
 - **Other option:** report only the two test scores. The AI proposed the extra comparison and I agreed.
 - **Why:** the two test sets are not equally hard. The COCO model without training gets mAP50 0.365 on the test set of B and 0.119 on the test set of A. So "score A minus score B" mixes leakage with easier pictures. In the extra comparison both models see the same pictures, but A has trained on neighbouring frames and B has not.
 - **Cost:** no extra training, but one more number to explain. With 134 boxes, a small difference can be luck.
-- **Result:** not known yet, it needs both trained models.
+- **Result:** on the same pictures A gets 0.992 and B gets 0.736 (seed 1: 0.977 and 0.559). The plain test scores, 0.831 and 0.755, hide most of this gap, because the test pictures of B are easier.
 
 # Old decisions that changed
 - **Every 3rd frame** (2026-12-23) became every 5th, because MODD2 is bigger than MODD.
