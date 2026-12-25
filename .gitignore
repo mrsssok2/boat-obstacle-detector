@@ -1,9 +1,25 @@
-# dataset and derived images never go in the repo
+# dataset: pictures, labels, check pictures, predictions. MODD2 has no licence that lets us publish them
 data/
+*.mat
+*.zip
+*.tar
+*.part
+
+# training output and weights. The one model we ship is models/model.onnx
+runs/
+*.pt
+*.pth
+
+# secrets
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+token*.json
+
+# local tools
 .venv/
+.venv-export/
 __pycache__/
 .pytest_cache/
-*.pt
-runs/
-.venv-export/
-colab_bundle.zip
