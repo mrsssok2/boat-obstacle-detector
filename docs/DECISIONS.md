@@ -27,7 +27,7 @@ The "why" lines are drafts written by the AI from the trade-offs. I must check t
 - **Why:** many frames are empty, so a plain random test set could have almost no boxes. Nobody picks easy sequences by hand, and the seed makes it repeatable.
 - **Cost:** one more number to defend. I set the minimum share to 10% (offered: 5%, 10%, 15%). A higher share might allow no split at all; a lower one could leave a very thin test set.
 
-## 5. Use every 3rd frame (2026-12-23)
+## 5. Use every 3rd frame (2026-12-23, replaced by decision 15)
 - **Options:** every 5th (about 890 frames); every 4th (about 1,110); every 3rd (about 1,480).
 - **I chose:** every 3rd.
 - **Why:** small obstacles are rare, so we want more examples.
@@ -76,9 +76,47 @@ The "why" lines are drafts written by the AI from the trade-offs. I must check t
 - **Why:** the deadline comes first.
 - **Cost:** maybe we never learn how much of the gap between A and B is luck.
 
+## 13. Dataset: MODD2 (2026-12-25)
+- **Options:** MODD2; the Singapore Maritime Dataset if MODD2 could not be reached. RSKD Labs allowed both kinds.
+- **I chose:** MODD2.
+- **Why:** it can be downloaded, comes from the same lab, and also has separate sequences, boxes, and large and small obstacles.
+- **Cost:** the objects are very small, and there is no clear licence. So we cannot show its pictures in the repo.
+
+## 14. Download only the frames we need (2026-12-25)
+- **Options:** the full zip (6 GB); only our frames (about 600 MB).
+- **I chose:** only our frames.
+- **Why:** my disk has little space, and Colab can fetch the same frames by itself.
+- **Cost:** more code. Other frames need another download.
+
+## 15. Every 5th frame (2026-12-25, replaces decision 5)
+- **Options:** every 3rd (about 3,900 frames); every 5th (about 2,340).
+- **I chose:** every 5th.
+- **Why:** MODD2 is bigger than MODD, and one training run must fit in 2 hours.
+- **Cost:** fewer examples. Neighbouring frames are still similar, so Split A still leaks.
+
+## 16. Split B keeps close sequences together (2026-12-25, extends decision 4)
+- **Options:** single sequences; groups of sequences less than 1,000 frames apart; whole recordings.
+- **I chose:** groups, then the random draw with the 10% rule.
+- **Why:** some sequences follow each other directly and show the same scene. Whole recordings would be stricter, but there are only five and most have few boxes.
+- **Cost:** train and test can still come from the same recording (same day, same camera). A truly new harbour could be harder than our test.
+
+## 17. Where to train: Google Colab (2026-12-25)
+- **Options:** Colab; my laptop under the shared GPU lock.
+- **I chose:** Colab. The lock is only for heavy laptop work.
+- **Why:** the laptop shut down during training before.
+- **Cost:** Colab can disconnect, so every epoch is saved to Google Drive.
+
+## 18. Training length on MODD2 (2026-12-25, changes decision 11)
+- **Rule:** measure two epochs at 960 first. Epochs = the smaller of 100 and (100 minutes / minutes per epoch). Early stopping stays.
+- **Why:** RSKD allows us to shrink the work until one run fits in 2 hours. All runs get the same number of epochs.
+- **Cost:** the model may stop before it has learned everything it could.
+
 ## Small choices the AI made (I should agree or change them)
 - Default confidence on the page and in the API: 0.25.
 - NMS overlap limit: 0.7. Two boxes that overlap more count as one object.
 - One clip at a time. A second user gets a clear "try again" message.
 - Limits: image 20 MB, clip 200 MB, 20 s, 60 fps, longest side 1920 pixels.
 - Same for every training run: batch 16, Ultralytics 8.4.254, its default augmentation, seed 0.
+- Start at the 3rd frame of each sequence, because labels of first frames are often missing.
+- 4 validation groups and 4 test groups of 22, the same share as 2 of 12 before.
+- Pictures are stored at 960x720 (JPEG quality 95).

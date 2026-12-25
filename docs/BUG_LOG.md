@@ -19,6 +19,13 @@
 - **Cause:** the test browser used a simulated clock and took the picture too early. In real time the same page shows 2 boxes.
 - **Lesson:** check whether the test itself is right before changing the code.
 
-## 2026-12-23: dataset server does not answer (open, not our bug)
+## 2026-12-25: first frames without labels (problem in the data)
+- **Seen:** frame 62671 is in two sequences. One copy has 7 boxes, the other has 0.
+- **Found by:** comparing the first frames of all sequences: many start with 0 boxes and continue with 1 to 7.
+- **Why it matters:** "every 5th frame, starting at the first" would pick every first frame. The model would learn that visible boats are water, and correct detections would count as false alarms.
+- **Fix:** start at the 3rd frame. The same change also skips both double frames.
+
+## 2026-12-23: dataset server does not answer (closed 2026-12-25, not our bug)
 - `vision.fe.uni-lj.si` times out on ports 80 and 443 from my network, a VPN and Colab. The web.archive.org address we tried for the zip gave 404.
 - **Action:** emailed RSKD Labs, retry every 30 minutes.
+- **End:** RSKD Labs allowed another dataset. We use MODD2.
