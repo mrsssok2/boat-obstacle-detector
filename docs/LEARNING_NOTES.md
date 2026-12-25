@@ -4,9 +4,11 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 
 | File | What it does |
 |---|---|
-| `scripts/download_modd.sh` | Downloads MODD, tries every 30 minutes, continues a half-finished file. |
-| `boatdet/labels.py` | Reads each `gt.mat` and makes one JSON list: sequence, frame, image, boxes. |
-| `boatdet/splits.py` | Keeps every 3rd frame and makes Split A and Split B. |
+| `scripts/fetch_modd2.py` | Gets only our 2,335 frames out of the 6 GB zip on the server. |
+| `scripts/draw_random.py` | Draws random frames with boxes, to check by eye. |
+| `scripts/predict_all.py`, `scripts/score_saved.py` | Run a model once on all frames, then score every part of both splits. |
+| `boatdet/labels.py` | Reads the MODD2 label files and makes one JSON list: sequence, frame, image, boxes. |
+| `boatdet/splits.py` | Makes Split A and Split B. |
 | `boatdet/metrics.py` | IoU, matching, mAP50, recall for large and small. |
 | `boatdet/detector.py` | Picture in, boxes out, with onnxruntime. Used by the API AND the evaluation. |
 | `boatdet/evaluate.py` | Scores a model on train, val or test: mAP50, recall by size, ms per frame. |
@@ -22,9 +24,11 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 | `Dockerfile`, `compose.yaml` | Build and start everything. |
 
 ## labels.py
-- **It stops with an error if something is strange**, for example 3 images but 2 label entries. Guessing could shift every box by one frame.
+- **It stops with an error if something is strange**, for example the same frame in two sequences. Every dropped or changed box is reported.
+- **x, y, width, height become x1, y1, x2, y2**, scaled from 1278x958 to 960x720.
+- **Large or small:** we paint everything above the water edge as "land". A box that touches land is large, a box only on water is small.
 - **`clean_box`** cuts boxes to the image and drops impossible ones, but reports each case. Those reports help us find odd things in the data.
-- **Assumption, not checked yet:** one cell per frame, one row `x1,y1,x2,y2` per box.
+- Everything odd in the data is in `DATA_NOTES.md`.
 
 ## splits.py
 - **Split A gets the same number of train, validation and test frames as Split B.** Then the only difference is how the frames were chosen, so the comparison is fair.
@@ -66,3 +70,12 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 - **YOLO label format:** class, centre x, centre y, width, height, each as a share of the picture (0 to 1).
 - **An empty label file** means "no obstacle here". The model learns from these frames too.
 - **The bundle:** the repo is private, so Colab gets a zip through Drive. No password or token is needed.
+
+## fetch_modd2.py
+- **A zip file has an index at its end.** We read the index, then ask the server only for the bytes of the pictures we want.
+- **Every picture is checked** with the check number (CRC) in the zip, so a damaged download is noticed.
+- It is safe to run again: finished pictures are skipped.
+
+## Why the baseline matters for comparing A and B
+- The COCO model saw none of our data. It gets 0.119 on the test set of A and 0.365 on the test set of B.
+- So the test pictures of B are easier. A gap between A and B is not only leakage. See "Still open" in `DECISIONS.md`.

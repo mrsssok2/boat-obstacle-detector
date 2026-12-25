@@ -3,13 +3,16 @@
 Simple notes for me to rewrite in my own words.
 
 ## Cut or left unfinished
-- Nothing cut yet. Blocked: everything that needs MODD (data check, baseline, training, results), because the dataset server is down.
+- MODD was replaced by MODD2 (allowed by RSKD Labs on 25 Dec), because the MODD server is down.
+- We use the left camera and every 5th frame: 2,335 of 11,703 labelled frames.
+- Still to do: training, ONNX of our model, CPU timing, five failures, README, video.
 
 ## Parts AI wrote and how I checked each
 - See `AI_USE.md`. My own checks are still to do.
 
 ## Hardest bug and how it was found
-- Candidate so far: mAP50 mismatch with pycocotools (`BUG_LOG.md`, 2026-12-23).
+- Candidate 1: first frames without labels (`BUG_LOG.md`, 2026-12-25). Found by asking why one frame has 7 boxes in one sequence and 0 in another.
+- Candidate 2: mAP50 mismatch with pycocotools (2026-12-23).
 
 ## Computer used for measurements
 Output of `lscpu`, `free -h` and `/etc/os-release` on 2026-12-23. It is WSL2 (Linux inside Windows), so RAM is what WSL2 gets, not the full laptop RAM.

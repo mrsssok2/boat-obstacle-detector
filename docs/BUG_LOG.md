@@ -1,5 +1,14 @@
 # Bug log
 
+## 2026-12-25: ten boxes were in the labels twice (problem in the data)
+- **Seen:** Ultralytics wrote "duplicate labels removed" when we tested the training files. It read 457 boxes, we expected 465.
+- **Why it matters:** two real boxes in the same place need two detections. The model gives one, so the other would always count as missed.
+- **Fix:** the second copy is dropped and reported. A test checks it.
+
+## 2026-12-25: a package was missing in the Colab bundle
+- **Seen:** the bundle stopped with "No module named scipy" in a clean environment on the laptop.
+- **Fix:** the notebook installs scipy itself.
+
 ## 2026-12-23: our mAP50 did not match pycocotools
 - **Seen:** on random test boxes our code gave 0.4750 and pycocotools gave 0.4784.
 - **Found by:** comparing step by step. The matching was the same in all 60 images, but the precision was 73/125 for us and 73/124 for them, so they counted one false alarm less.

@@ -4,14 +4,16 @@ Tool: Claude Code (Claude Opus 5.6). I made the decisions in `DECISIONS.md`.
 
 | Date | What | Written by | How it was checked | Checked by me? |
 |---|---|---|---|---|
-| 2026-12-23 | `labels.py` + tests | AI | 4 tests on synthetic `gt.mat` files. NOT yet checked on real data | not yet |
-| 2026-12-23 | `splits.py` + tests | AI | 3 tests on synthetic frames | not yet |
+| 2026-12-25 | `labels.py` for MODD2 + tests (the MODD version of 23 Dec was replaced) | AI | tests on synthetic files; AI looked at 20 random frames and 4 frames of the empty sequence | not yet |
+| 2026-12-25 | `fetch_modd2.py` | AI | check number of every picture; one picture fetched twice is the same | not yet |
+| 2026-12-25 | `splits.py` with groups | AI | tests; no frame is in two parts | not yet |
+| 2026-12-25 | COCO baseline, `predict_all.py`, `score_saved.py` | AI | uses the tested mAP50 code | not yet |
+| 2026-12-25 | `DATA_NOTES.md`: finding the odd things | AI | counted from the label files | not yet |
 | 2026-12-23 | `metrics.py` + tests | AI | examples worked out by hand + same result as pycocotools on random boxes | not yet |
-| 2026-12-23 | `download_modd.sh` | AI | runs, but the server is down, so a full download is NOT tested | not yet |
 | 2026-12-23 | `detector.py`, `evaluate.py`, `export_onnx.py` | AI | API and evaluation give the same boxes (test); PyTorch and ONNX compared on the 2 sample photos. NOT yet run on MODD | not yet |
 | 2026-12-23 | `service/`, `gateway/`, `web/` (without the slider), Docker files | AI | API tests; full stack in Docker with good and bad files; fresh clone started without manual fixes (Docker cache was used); page tested in headless Chrome with an image, a clip and a bad file | not yet |
 | 2026-12-23 | choice of sample photos, sample clip | AI | licence CC0 on Wikimedia Commons, looked at the boxes | not yet |
-| 2026-12-23 | `train.py`, Colab notebook, bundle script | AI | 2 tests on synthetic data; Ultralytics reads the labels correctly. NOT yet run on Colab | not yet |
+| 2026-12-23 | `train.py`, Colab notebook, bundle script | AI | updated for MODD2 on 2026-12-25. The bundle was unpacked and tested on the laptop: Ultralytics reads the right number of boxes. NOT yet run on Colab | not yet |
 | 2026-12-23 | outlines for the five scaling questions | AI | arithmetic only; no measured numbers in it yet | not yet |
 | 2026-12-23 | first version of all files in `docs/` | AI | - | not yet |
 
