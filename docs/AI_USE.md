@@ -13,6 +13,7 @@ Tool: Claude Code (Claude Opus 5.6). I made the decisions in `DECISIONS.md`.
 | 2026-12-25 | `scripts/find_failures.py`, `scripts/draw_failures.py`, list of 10 failure candidates | AI (Mahadev picks five and writes the captions) | looked at every drawn picture | not yet |
 | 2026-12-26 | the five failure captions in `README.md` | AI-drafted (Claude in chat) | Mahadev read and checked each one; Claude Code compared them with the labels, split, training logs and pictures. That found wrong facts in the first version, so there is a second version | yes, by Mahadev and by AI |
 | 2026-12-26 | live slider for pictures (TODO 4 in `web/app.js`) | Claude Code, at my request | real page in headless Chrome: 20 / 7 / 4 / 1 / 0 boxes, no new API call while dragging, saved copy, clip after a picture; all tests | yes, reviewed by me |
+| 2026-12-26 | `tests/test_mine.py` (finds the buoy in a sample photo) | Claude Code, at my request | passes; fails when `detector.py` is broken on purpose in two ways (score filter, letterbox correction) | yes, reviewed by me |
 | 2026-12-25 | running the five trainings on Colab, choosing 640 | me | looked at the validation scores | yes |
 | 2026-12-25 | `DATA_NOTES.md`: finding the odd things | AI | counted from the label files | not yet |
 | 2026-12-23 | `metrics.py` + tests | AI | examples worked out by hand + same result as pycocotools on random boxes | not yet |
@@ -27,5 +28,5 @@ Tool: Claude Code (Claude Opus 5.6). I made the decisions in `DECISIONS.md`.
 | Part | Status |
 |---|---|
 | Confidence slider, TODO 1-3 (`web/app.js`, `web/index.html`) | done: written by me. The HTML lines were given by Claude in chat and typed by me |
-| One pytest test (`tests/test_mine.py`) | to do |
+| One pytest test (`tests/test_mine.py`) | changed plan: written by Claude Code at my request, reviewed by me |
 | Captions for the five failure images | done: AI-drafted, checked by me (see the table above) |
