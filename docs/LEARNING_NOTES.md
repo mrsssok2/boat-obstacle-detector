@@ -19,7 +19,7 @@ What each file does and why. Decisions with their options are in `DECISIONS.md`.
 | `notebooks/train_colab.ipynb` | The steps I run on Colab. Its outputs are the training log. |
 | `service/app.py` | The API: `/health`, `/detect`, `/detect/video`, `/videos/...`. |
 | `service/video.py` | Reads a clip, detects on each frame, writes an MP4. |
-| `web/` | The page. The slider is my part. |
+| `web/` | The page. I wrote the slider; Claude Code wrote the live redraw. |
 | `gateway/nginx.conf` | One address for the page and the API. |
 | `Dockerfile`, `compose.yaml` | Build and start everything. |
 
