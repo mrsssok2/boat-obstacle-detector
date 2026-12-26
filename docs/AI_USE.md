@@ -28,4 +28,4 @@ Tool: Claude Code (Claude Opus 5.6). I made the decisions in `DECISIONS.md`.
 |---|---|
 | Confidence slider, TODO 1-3 (`web/app.js`, `web/index.html`) | done: written by me. The HTML lines were given by Claude in chat and typed by me |
 | One pytest test (`tests/test_mine.py`) | to do |
-| Captions for the five failure images | to do |
+| Captions for the five failure images | done: AI-drafted, checked by me (see the table above) |
