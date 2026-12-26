@@ -20,6 +20,7 @@ token*.json
 
 # my private draft notes, only on my laptop
 docs/SUBMISSION_DRAFT.md
+docs/VIDEO_PLAN.md
 
 # local tools
 .venv/
