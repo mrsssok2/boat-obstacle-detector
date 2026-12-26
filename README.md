@@ -21,6 +21,28 @@ curl -F file=@samples/koper_buoy.jpg "http://localhost:8080/detect?conf=0.25"
 | `POST /detect/video` | clip up to 20 s -> boxes per frame and a link to the clip with boxes |
 | `GET /health` | model name, version, ready or not |
 
+## How it works
+One request for a picture:
+
+```mermaid
+flowchart LR
+    A["Web page<br/>Detect button"] -->|picture| B["nginx gateway"]
+    B --> C["FastAPI service<br/>POST /detect"]
+    C --> D["ONNX detector<br/>on the CPU"]
+    D -->|boxes as JSON| E["Page draws the boxes"]
+    S["Confidence slider"] -->|which boxes to show| E
+```
+
+How the model was made:
+
+```mermaid
+flowchart LR
+    A["MODD2"] --> B["Every 5th frame"]
+    B --> C["Split B<br/>whole sequences held out"]
+    C --> D["Train YOLO11n<br/>on Colab"]
+    D --> E["Export to ONNX"]
+```
+
 ## Data
 We use **MODD2** (ViCoS Lab, University of Ljubljana) instead of MODD, because the MODD server is down. RSKD Labs allowed this. One class, "obstacle". Left camera, every 5th frame. Details: `docs/DATA_NOTES.md`. The sequences and frames of each split are in `splits/`.
 
