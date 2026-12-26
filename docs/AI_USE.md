@@ -11,6 +11,7 @@ Tool: Claude Code (Claude Opus 5.6). I made the decisions in `DECISIONS.md`.
 | 2026-12-25 | test scores, ONNX export, `measure_speed.py`, `results/README.md` | AI | PyTorch and ONNX give the same boxes; two seeds; speed measured in turns | not yet |
 | 2026-12-25 | sample photos, `CREDITS.md`, model B in the service, first `README.md`, "Three points" in the learning notes | AI | licence text read on each Commons page; API and evaluation give the same boxes (test) | not yet |
 | 2026-12-25 | `scripts/find_failures.py`, `scripts/draw_failures.py`, list of 10 failure candidates | AI (Mahadev picks five and writes the captions) | looked at every drawn picture | not yet |
+| 2026-12-26 | the five failure captions in `README.md` | AI-drafted (Claude in chat) | Mahadev read and checked each one; then AI compared them with the labels, split, training settings and pictures | yes, by Mahadev |
 | 2026-12-25 | running the five trainings on Colab, choosing 640 | me | looked at the validation scores | yes |
 | 2026-12-25 | `DATA_NOTES.md`: finding the odd things | AI | counted from the label files | not yet |
 | 2026-12-23 | `metrics.py` + tests | AI | examples worked out by hand + same result as pycocotools on random boxes | not yet |

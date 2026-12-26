@@ -2,7 +2,7 @@
 
 Finds obstacles on the water in a picture or a short clip. Runs on your own computer, CPU only.
 
-> Draft: the five failure captions are still missing.
+> Draft: not final yet.
 
 ## Run
 ```
@@ -46,15 +46,11 @@ Model B (ONNX) on the Split B test set, confidence 0.25. The pictures are only i
 | 4 | `kope82-00-00012030-00012700` | 12422 | False alarm | nothing | a box on the far shore (0.67) and one on the water |
 | 5 | `kope75-00-00013780-00014195` | 14177 | Bad box | motorboat at the picture edge, 99x70 px | 44x28 px box on one part (0.40, IoU 0.15) |
 
-<!-- MAHADEV WRITES THE CAPTIONS. Hints for each one, 1-2 sentences:
-     - What can you SEE in the picture that makes it hard?
-     - What would you do about it (data, labels, settings or camera)?
-     - Say "probably" where you did not test the cause. -->
-1. TODO caption
-2. TODO caption
-3. TODO caption
-4. TODO caption
-5. TODO caption
+1. kope75, frame 13817 (missed): The model missed the large, close rubber boat with a person, but found a small boat far away. Most training boxes were tiny and far (half under 13 px tall), so it rarely saw big, close boats. Fix: add training images with close boats, or use zoom-in augmentation (a box does exist at confidence 0.185, so a lower slider also finds it).
+2. kope75, frame 14147 (missed): The model missed this white motorboat completely, and it misses the same boat in 15 of 17 frames of this sequence. Split B kept this whole sequence out of training, so the model never saw this boat or scene; the bright, washed-out light makes it harder. Fix: train on more varied boats and scenes, and use tracking across frames so one detection carries over.
+3. kope82, frame 12182 (missed): The model missed a small dark buoy (16x24 px) in front of a dark pier wall. Dark object on a dark background means very low contrast, and the scene is backlit. Fix: add more examples of dark objects near walls and use brightness/contrast augmentation.
+4. kope82, frame 12422 (false alarm): The model boxed bright lights on the far shore (score 0.67), which look like a small white boat; it does this in several frames. Fix: add shore lights as "no object" training examples (hard negatives), and ignore detections above the water line.
+5. kope75, frame 14177 (bad box): The motorboat is cut off by the left edge of the picture, and the model boxed only its back part (IoU 0.15). Partly visible objects at the image edge were rare in training. Fix: train with crops that cut objects at the edges, and use tracking to keep the full box from earlier frames.
 
 ## Known limits
 - **It does not generalise to other cameras and coasts.** The model learned from one camera setup and one coast. On 75 free photos from the internet it drew a box in only 26, and several of those were wrong. It finds small buoys better than boats and ships.
