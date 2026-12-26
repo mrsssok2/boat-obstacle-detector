@@ -2,16 +2,17 @@
 
 Finds obstacles on the water in a picture or a short clip. Runs on your own computer, CPU only.
 
-> Draft: not final yet.
-
 ## Run
 ```
 docker compose up
 ```
-Then open http://localhost:8080 and upload a file from `samples/`. Other port: `PORT=9000 docker compose up`.
+Then open http://localhost:8080 and upload a file from `samples/`. The first start builds the image and needs internet; the model is already in the repo. Other port: `PORT=9000 docker compose up`.
 
+Example call and answer (numbers shortened):
 ```
 curl -F file=@samples/koper_buoy.jpg "http://localhost:8080/detect?conf=0.25"
+{"model":"yolo11n-modd2-split-b","width":1280,"height":853,"conf":0.25,
+ "boxes":[{"x1":1209.6,"y1":536.9,"x2":1229.0,"y2":562.9,"score":0.505}]}
 ```
 
 | Address | What it does |
@@ -21,7 +22,7 @@ curl -F file=@samples/koper_buoy.jpg "http://localhost:8080/detect?conf=0.25"
 | `GET /health` | model name, version, ready or not |
 
 ## Data
-We use **MODD2** (ViCoS Lab, University of Ljubljana) instead of MODD, because the MODD server is down. RSKD Labs allowed this. Left camera, every 5th frame. Details: `docs/DATA_NOTES.md`.
+We use **MODD2** (ViCoS Lab, University of Ljubljana) instead of MODD, because the MODD server is down. RSKD Labs allowed this. One class, "obstacle". Left camera, every 5th frame. Details: `docs/DATA_NOTES.md`. The sequences and frames of each split are in `splits/`.
 
 ## Results
 mAP50 at input size 640. Full tables and seeds: `results/README.md`.
@@ -33,7 +34,12 @@ mAP50 at input size 640. Full tables and seeds: `results/README.md`.
 | COCO baseline, no training | Split B | 0.365 | 153 (warm laptop) |
 | Model A, PyTorch | Split A, random frames | 0.831 | same network as B |
 
-Computer: Intel Core i5-13420H laptop, WSL2 Ubuntu, no GPU. With another random seed model B got 0.625, so read its score as "about 0.6 to 0.75".
+Computer: Intel Core i5-13420H laptop, WSL2 Ubuntu, no GPU used. With another random seed model B got 0.625, so read its score as "about 0.6 to 0.75". ONNX gives the same boxes as PyTorch and needs 37% less time.
+
+**Why A scores higher:** its test frames are neighbours of its training frames, so it has almost seen them before. On the same 133 pictures A gets 0.99 and B 0.74 (rough, only 134 boxes). A customer's sea is new to the model, so B is the honest number.
+
+## One decision and what it cost
+Input size **640 instead of 960**, chosen on validation only. 960 was not better there (mAP50 0.483 against 0.520, a difference as small as changing the seed) and needs 2.6 times the CPU time. **The cost:** a few small obstacles. On validation, 960 found 70 of the 74 small boxes and 640 found 66. More decisions: `docs/DECISIONS.md`.
 
 ## Five failures
 Model B (ONNX) on the Split B test set, confidence 0.25. The pictures are only in the video, because we found no licence for MODD2 that allows sharing them.
@@ -52,10 +58,14 @@ Model B (ONNX) on the Split B test set, confidence 0.25. The pictures are only i
 4. kope82, frame 12422 (false alarm): The model boxed bright spots on the far shore (score 0.67), which probably look like a small white boat; it boxes the same spots in several frames. Fix: add such shore scenes as "no object" training examples (hard negatives). A water-line filter could only drop boxes completely above the water line, because 82% of the test labels touch or cross it, and the product cannot find that line yet.
 5. kope75, frame 14177 (bad box): The motorboat is cut off by the left edge of the picture, and the model boxed only its back part (IoU 0.15). Probably because objects cut by a side edge are rare in training (only 3% of training boxes touch a side edge). Fix: stronger edge-cropping augmentation (mosaic already cuts some objects at edges) and more examples of boats entering or leaving the frame.
 
-## Known limits
+## What still fails
 - **It does not generalise to other cameras and coasts.** The model learned from one camera setup and one coast. On 75 free photos from the internet it drew a box in only 26, and several of those were wrong. It finds small buoys better than boats and ships.
 - **The sample photos were picked to look like MODD2**, so they look better than the average result. `samples/failure_sailboat.jpg` is an honest failure: the model finds nothing.
-- One clip at a time.
+- **False alarms:** 174 in the 439 test frames at confidence 0.25, mostly in the two harbour sequences (kope82).
+- Clips are checked one at a time, and the slider is live only for pictures.
+
+## Training, tests and AI use
+Training ran on Google Colab: `notebooks/train_colab.ipynb` (with its output) and `results/training/`. Tests: `pip install -r requirements-dev.txt`, then `python -m pytest`. One test proves that the API gives the same boxes as the evaluation script. What AI wrote: `docs/AI_USE.md`.
 
 ## Licences
 - YOLO11n and Ultralytics: **AGPL-3.0**. This also covers our model.
