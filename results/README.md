@@ -19,6 +19,16 @@ Computer: Intel Core i5-13420H laptop, Ubuntu in WSL2, no GPU used. Median of 3 
 
 **The times are not exact.** The laptop slows down when it gets warm: the same type of network in ONNX took 78 ms at first and 98 ms a few minutes later. PyTorch and ONNX took turns, so comparing those two is fair.
 
+## Speed again: all four models in one run (2026-12-28)
+| Model | ms per frame, 1 CPU thread | 4 threads |
+|---|---|---|
+| Model B, ONNX | 169 | 84 |
+| Model B, PyTorch | 269 | 128 |
+| COCO baseline, PyTorch | 256 | 143 |
+| Model A, PyTorch | 268 | 135 |
+
+The laptop was about half as fast as on 25 December: the CPU ran below its normal speed and other programs were open. The models took turns, so comparing them is fair. A, B and COCO in PyTorch are almost equal, as expected for nearly the same network. ONNX needs 37% less time on 1 thread, as on 25 December. Numbers: `speed_all.json`.
+
 ## How much is luck? (second training with seed 1)
 | Model | Seed 0 | Seed 1 | Difference |
 |---|---|---|---|
