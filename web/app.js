@@ -4,16 +4,8 @@ const $ = (id) => document.getElementById(id);
 let lastFile = null;
 let lastAnswer = null;
 
-// ===== MAHADEV WRITES THIS: confidence slider =====
-// Now the confidence is fixed. Replace this with a slider. The HTML part is TODO 1 in index.html.
-// Hints:
-//  1. index.html: which <input> type gives a slider? It needs min, max, step, a start value and a <label>.
-//     Look in service/app.py to see which values the API accepts.
-//  2. Here: return the slider's value. An input's value is TEXT; what must it become?
-//  3. Show the number next to the slider while it moves. Which event fires on every movement?
-//  4. Think: must every movement call the API again? What could you ask the API for once, and then filter here?
+// ===== Confidence slider (written by Mahadev) =====
 function getConfidence() {
-  // TODO 2: return the slider's value as a number, instead of this fixed one
     return Number($("conf").value);
 }
 
@@ -22,7 +14,7 @@ function showConf() {
 }
 $("conf").addEventListener("input", showConf);
 showConf();
-// ===== END OF MAHADEV'S PART =====
+// ===== End of Mahadev's part =====
 
 // Live slider: show the kept picture again, without a new API call.
 $("conf").addEventListener("input", () => { if (lastFile) showPicture(); });
