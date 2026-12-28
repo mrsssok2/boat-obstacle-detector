@@ -23,7 +23,7 @@ curl -F file=@samples/koper_buoy.jpg "http://localhost:8080/detect?conf=0.25"
 
 Computer: Intel Core i5-13420H laptop, WSL2 Ubuntu, 1 CPU thread, all four measured in turns on 28 December. The times are rough: the laptop was on battery, and the three PyTorch rows are nearly the same network, so their differences are noise. On 25 December ONNX took 78 ms. It gives the same boxes as PyTorch and needs about a third less time.
 
-**Why A scores higher:** its test frames are neighbours of its training frames, so it has almost seen them before. A customer's sea is new to the model, so B is the honest number. With another random seed B got 0.625, so read it as "about 0.6 to 0.75".
+**Why A scores higher:** Split A tests on random frames, so its test frames are near-copies of training frames and the score is too high. Split B tests on whole sequences the model never saw. On the same 133 frames, A scores 0.99 and B 0.74, so the difference is the leak. I would give a customer the Split B number: about 0.6 to 0.75 mAP50.
 
 **What the COCO baseline never finds:** obstacles under 8 pixels high (0 of 1,931, confidence 0.25, all our frames). COCO also has no class for buoys.
 
