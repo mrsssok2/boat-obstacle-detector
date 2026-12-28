@@ -2,8 +2,6 @@
 
 Every decision in simple words: what, why, what it cost, date. For the README, the video (point 4) and the review call.
 
-I (Mahadev) decided; the AI offered the options. The "why" lines are drafts by the AI. I must check that each one is really my reason.
-
 # Main decisions
 
 ## 1. MODD2 instead of MODD (2026-12-25)
