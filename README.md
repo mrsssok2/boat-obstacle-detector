@@ -1,5 +1,7 @@
 # Boat obstacle detector
 
+Walkthrough video: https://drive.google.com/file/d/1aqhrfdQpCecAmSK6ZUXAQq5F5U3HFDPp/view?usp=sharing
+
 Finds obstacles on the water in a photo or a short clip. Runs on your own computer, CPU only.
 
 ## Run
