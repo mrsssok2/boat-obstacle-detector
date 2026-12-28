@@ -16,12 +16,12 @@ curl -F file=@samples/koper_buoy.jpg "http://localhost:8080/detect?conf=0.25"
 ## Results
 | MODEL | SPLIT | MAP50 | MS PER FRAME (CPU) |
 |---|---|---|---|
-| **Model B, ONNX (the number for a customer)** | B: whole sequences kept out of training | **0.755** | 169 |
-| Model B, PyTorch | B | 0.755 | 269 |
-| COCO baseline, "boat" class, no training | B | 0.365 | 256 |
-| Model A, PyTorch | A: random frames | 0.831 | 268 |
+| **Model B, ONNX (the number for a customer)** | B: whole sequences kept out of training | **0.755** | 95 |
+| Model B, PyTorch | B | 0.755 | 145 |
+| COCO baseline, "boat" class, no training | B | 0.365 | 174 |
+| Model A, PyTorch | A: random frames | 0.831 | 161 |
 
-Computer: Intel Core i5-13420H laptop, WSL2 Ubuntu, 1 CPU thread, all four measured in turns on 28 December. The laptop was slow that day. On 25 December model B took 124 ms and its ONNX version 78 ms. Both times ONNX needed 37% less time and gave the same boxes.
+Computer: Intel Core i5-13420H laptop, WSL2 Ubuntu, 1 CPU thread, all four measured in turns on 28 December. The times are rough: the laptop was on battery, and the three PyTorch rows are nearly the same network, so their differences are noise. On 25 December ONNX took 78 ms. It gives the same boxes as PyTorch and needs about a third less time.
 
 **Why A scores higher:** its test frames are neighbours of its training frames, so it has almost seen them before. A customer's sea is new to the model, so B is the honest number. With another random seed B got 0.625, so read it as "about 0.6 to 0.75".
 

@@ -22,12 +22,14 @@ Computer: Intel Core i5-13420H laptop, Ubuntu in WSL2, no GPU used. Median of 3 
 ## Speed again: all four models in one run (2026-12-28)
 | Model | ms per frame, 1 CPU thread | 4 threads |
 |---|---|---|
-| Model B, ONNX | 169 | 84 |
-| Model B, PyTorch | 269 | 128 |
-| COCO baseline, PyTorch | 256 | 143 |
-| Model A, PyTorch | 268 | 135 |
+| Model B, ONNX | 95 | 64 |
+| Model B, PyTorch | 145 | 97 |
+| COCO baseline, PyTorch | 174 | 93 |
+| Model A, PyTorch | 161 | 92 |
 
-The laptop was about half as fast as on 25 December: the CPU ran below its normal speed and other programs were open. The models took turns, so comparing them is fair. A, B and COCO in PyTorch are almost equal, as expected for nearly the same network. ONNX needs 37% less time on 1 thread, as on 25 December. Numbers: `speed_all.json`.
+The models took turns, so no model got only the slow moments. But the times are rough: the laptop was on battery and a browser was open, and ONNX moved between 80 and 109 ms from block to block. A, B and COCO in PyTorch are nearly the same network, so their differences are noise. ONNX needed 34% less time than PyTorch here, and 37% less on 25 December. Numbers: `speed_all.json`.
+
+An earlier run on the same day was thrown away: a heat guard had switched off the processor's turbo, and all models were almost twice as slow (ONNX 169 ms, PyTorch B 269 ms, again 37% less).
 
 ## How much is luck? (second training with seed 1)
 | Model | Seed 0 | Seed 1 | Difference |
